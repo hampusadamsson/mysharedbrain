@@ -21,6 +21,7 @@ from pydantic_ai.messages import (
     ModelResponsePart,
     TextPart,
     ToolCallPart,
+    is_retry,
 )
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
@@ -120,7 +121,7 @@ async def test_a_bad_tool_call_does_not_fail_the_run(vault_dir: Path) -> None:
     assert outcome.output.strip() == "42"
     parts = [part for message in outcome.messages for part in message.parts]
     # the failure came back to the model as a retry prompt, not as a crash
-    retries = [p for p in parts if p.part_kind == "retry-prompt"]
+    retries = [p for p in parts if is_retry(p)]
     assert len(retries) == 1
     assert "ghost" in str(retries[0].content)
     # and the corrected call did reach the vault

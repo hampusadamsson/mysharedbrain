@@ -197,12 +197,12 @@ async def test_run_ask_reads_the_instructions_note(vault_dir: Path) -> None:
 
 def test_evidence_collects_read_notes_in_order() -> None:
     parts = [
-        ToolCallPart(tool_name="read_note", args={"note_id": "b"}),
-        ToolReturnPart(tool_name="read_note", content="B"),
-        ToolCallPart(tool_name="read_note", args={"note_id": "a"}),
-        ToolReturnPart(tool_name="read_note", content="A"),
-        ToolCallPart(tool_name="read_note", args={"note_id": "b"}),
-        ToolReturnPart(tool_name="read_note", content="B"),
+        ToolCallPart(tool_name="read_note", args={"note_id": "b"}, tool_call_id="c1"),
+        ToolReturnPart(tool_name="read_note", content="B", tool_call_id="c1"),
+        ToolCallPart(tool_name="read_note", args={"note_id": "a"}, tool_call_id="c2"),
+        ToolReturnPart(tool_name="read_note", content="A", tool_call_id="c2"),
+        ToolCallPart(tool_name="read_note", args={"note_id": "b"}, tool_call_id="c3"),
+        ToolReturnPart(tool_name="read_note", content="B", tool_call_id="c3"),
     ]
     note_ids, entry_id = evidence(parts)  # type: ignore[arg-type]
     assert note_ids == ["b", "a"]
@@ -211,14 +211,80 @@ def test_evidence_collects_read_notes_in_order() -> None:
 
 def test_evidence_collects_search_hits_and_feedback() -> None:
     parts = [
-        ToolCallPart(tool_name="search_notes", args={"query": "k3s"}),
-        ToolReturnPart(tool_name="search_notes", content=["homelab"]),
+        ToolCallPart(
+            tool_name="search_notes", args={"query": "k3s"}, tool_call_id="c1"
+        ),
+        ToolReturnPart(
+            tool_name="search_notes", content=["homelab"], tool_call_id="c1"
+        ),
         ToolCallPart(
             tool_name="give_feedback",
             args={"kind": "question", "body": "Unanswered question: xyz"},
+            tool_call_id="c2",
         ),
-        ToolReturnPart(tool_name="give_feedback", content="entry-1"),
+        ToolReturnPart(tool_name="give_feedback", content="entry-1", tool_call_id="c2"),
     ]
     note_ids, entry_id = evidence(parts)  # type: ignore[arg-type]
     assert note_ids == ["homelab"]
     assert entry_id == "entry-1"
+
+
+def test_evidence_ignores_a_retried_tool_return() -> None:
+    """A retry carries the tool's complaint, not its result.
+
+    pydantic-ai 2.77 records a tool-level retry as the call's own
+    ``ToolReturnPart`` with ``outcome='retried'`` (it used to be a separate
+    ``retry-prompt`` part). Its content is not the tool's result, so reading it
+    as a search result or a filed entry would report an id that does not exist.
+    """
+    parts = [
+        ToolCallPart(
+            tool_name="search_notes", args={"query": "k3s"}, tool_call_id="c1"
+        ),
+        ToolReturnPart(
+            tool_name="search_notes",
+            content=["bogus-id"],
+            tool_call_id="c1",
+            outcome="retried",
+        ),
+        ToolCallPart(
+            tool_name="give_feedback",
+            args={"kind": "nonsense", "body": "x"},
+            tool_call_id="c2",
+        ),
+        ToolReturnPart(
+            tool_name="give_feedback",
+            content="unknown kind: 'nonsense' \u2014 try again",
+            tool_call_id="c2",
+            outcome="retried",
+        ),
+    ]
+    note_ids, entry_id = evidence(parts)  # type: ignore[arg-type]
+    assert note_ids == []
+    assert entry_id == ""
+
+
+def test_evidence_ignores_the_args_of_a_retried_call() -> None:
+    """The refused call's args name the note the tool could not find.
+
+    Only the corrected call's args may become evidence, so ``ghost`` never
+    reaches the answer as a link that 404s.
+    """
+    parts = [
+        ToolCallPart(
+            tool_name="read_note", args={"note_id": "ghost"}, tool_call_id="c1"
+        ),
+        ToolReturnPart(
+            tool_name="read_note",
+            content="NoteNotFound: 'ghost'",
+            tool_call_id="c1",
+            outcome="retried",
+        ),
+        ToolCallPart(
+            tool_name="read_note", args={"note_id": "real"}, tool_call_id="c2"
+        ),
+        ToolReturnPart(tool_name="read_note", content="42", tool_call_id="c2"),
+    ]
+    note_ids, entry_id = evidence(parts)  # type: ignore[arg-type]
+    assert note_ids == ["real"]
+    assert entry_id == ""
