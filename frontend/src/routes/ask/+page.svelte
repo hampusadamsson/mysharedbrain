@@ -120,6 +120,8 @@
 <p class="mt-8 text-sm text-muted-foreground">
 	Want to correct or add something instead? <a
 		href="/feedback"
-		class="text-blue-600 hover:underline">Give feedback</a
-	>.
+		class="text-blue-600 hover:underline"
+	>
+		Give feedback
+	</a>.
 </p>
