@@ -129,9 +129,9 @@
 						{/if}
 						<span>{entry.action}</span>
 						<Badge variant="outline">{entry.kind}</Badge>
-						{#if entry.note_id}<code class="rounded bg-muted px-1.5 py-0.5 text-xs"
-								>{entry.note_id}</code
-							>{/if}
+						{#if entry.note_id}<code class="rounded bg-muted px-1.5 py-0.5 text-xs">
+								{entry.note_id}
+							</code>{/if}
 					</p>
 					<p class="text-xs text-muted-foreground">
 						{timeAgo(entry.ts)}{entry.detail ? ` · ${entry.detail}` : ''}

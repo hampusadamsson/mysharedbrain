@@ -130,9 +130,9 @@
 					<Badge variant="outline" class={TAG}>{feedbackKindLabel(entry.kind)}</Badge>
 					<Badge variant="outline" class={TAG}>{entry.status}</Badge>
 					{#if entry.automated}
-						<Badge variant="outline" class={TAG} title="Filed by the system, not a person"
-							>automated</Badge
-						>
+						<Badge variant="outline" class={TAG} title="Filed by the system, not a person">
+							automated
+						</Badge>
 					{/if}
 					<span class="text-sm font-medium">{entry.note_id || 'general'}</span>
 					<span class="ml-auto text-xs whitespace-nowrap text-muted-foreground" title={entry.ts}>
