@@ -757,9 +757,8 @@ describe('settings · tab in the url', () => {
 		await expect
 			.poll(() => goto)
 			.toHaveBeenCalledWith('?tab=tools', {
-				replaceState: true,
-				keepFocus: true,
-				noScroll: true
+				replace: true,
+				reset: false
 			});
 	});
 });
