@@ -10,12 +10,12 @@ authors = [
 requires-python = "==3.13.*"
 dependencies = [
   "fastapi>=0.116.0",
-  "fastmcp>=2.0.0",
+  "fastmcp>=4.1.2",
   "uvicorn>=0.34.0",
   "pydantic>=2.10.0",
   "pydantic-settings>=2.6.0",
   "pyyaml>=6.0.0",
-  "pydantic-ai-slim[mcp,openai]>=2.43.0",
+  "pydantic-ai-slim[mcp,openai]>=2.69.0",
   "croniter>=6.2.4",
   # Runtime, not just tests: pydantic_ai/mcp.py imports httpx at module level,
   # and the image installs with --no-dev (agent/job runs need MCP tool sets).
