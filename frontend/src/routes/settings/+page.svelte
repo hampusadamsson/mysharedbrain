@@ -64,7 +64,7 @@
 
 	function selectTab(next: string) {
 		if (!isTab(next) || next === tab) return;
-		void goto(`?tab=${next}`, { replaceState: true, keepFocus: true, noScroll: true });
+		void goto(`?tab=${next}`, { replace: true, reset: false });
 	}
 
 	let runsFor = $state<string | null>(null);
@@ -917,9 +917,9 @@
 						</Card.Title>
 						<Card.Description>
 							One agent run per question from the Ask page — same model and instructions as
-							everything else, scoped by the lists below. Off means the Ask page and <code
-								>POST /api/request</code
-							> refuse to run.
+							everything else, scoped by the lists below. Off means the Ask page and <code>
+								POST /api/request
+							</code> refuse to run.
 						</Card.Description>
 					</Card.Header>
 					<Card.Content class="grid gap-4 sm:grid-cols-2">
