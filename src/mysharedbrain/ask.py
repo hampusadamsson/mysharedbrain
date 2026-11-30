@@ -85,14 +85,30 @@ def evidence(
     """
     note_ids: list[str] = []
     entry_id = ""
+    # The return that settled each call, so a call's args are read only when
+    # that call actually succeeded (see the guard on the returns below).
+    succeeded = {
+        part.tool_call_id
+        for part in parts
+        if isinstance(part, ToolReturnPart) and part.outcome == "success"
+    }
     for part in parts:
         if isinstance(part, ToolCallPart):
+            # The same rule as the returns, correlated the other way round: a
+            # retried/failed call's args name the note the tool refused, so
+            # reading them as evidence would report a note id that does not
+            # exist — a link the frontend renders and that 404s.
+            if part.tool_call_id not in succeeded:
+                continue
             if part.tool_name in _NOTE_ARG_TOOLS and isinstance(part.args, dict):
                 for key in ("note_id", "new_id"):
                     value = part.args.get(key)
                     if isinstance(value, str) and value and value not in note_ids:
                         note_ids.append(value)
-        elif isinstance(part, ToolReturnPart):
+        elif isinstance(part, ToolReturnPart) and part.outcome == "success":
+            # A retried/failed return carries the tool's complaint, not its
+            # result: reading it as evidence would report a note id or a
+            # capture entry that does not exist.
             if part.tool_name == "search_notes" and isinstance(part.content, list):
                 content = cast("list[object]", part.content)
                 for value in content:

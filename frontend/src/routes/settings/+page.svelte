@@ -64,7 +64,7 @@
 
 	function selectTab(next: string) {
 		if (!isTab(next) || next === tab) return;
-		void goto(`?tab=${next}`, { replaceState: true, keepFocus: true, noScroll: true });
+		void goto(`?tab=${next}`, { replace: true, reset: false });
 	}
 
 	let runsFor = $state<string | null>(null);
