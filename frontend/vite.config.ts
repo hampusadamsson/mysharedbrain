@@ -8,6 +8,9 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit({
+			// SvelteKit 3 removed the built-in $lib alias; keep the existing
+			// import style so the 100+ files using it do not have to change.
+			alias: { $lib: 'src/lib' },
 			// SPA mode: every route (all content is dynamic, from the API)
 			// is served by the fallback page; the client router boots from it.
 			adapter: adapter({ fallback: 'index.html' }),
