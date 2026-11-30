@@ -122,7 +122,9 @@ describe('capture queue', () => {
 
 		await render(Capture);
 
-		const select = page.getByRole('button', { name: 'State for edit entry' });
+		// bits-ui >= 2.22 renders Select.Trigger as a select-only combobox (ARIA APG),
+		// so the state control is a `combobox`, not a `button`.
+		const select = page.getByRole('combobox', { name: 'State for edit entry' });
 		expect(select.element().textContent ?? '').toContain('Rejected');
 		await select.click();
 		// order matters: approved reads before applied
@@ -157,7 +159,7 @@ describe('capture queue', () => {
 
 		await render(Capture);
 
-		await page.getByRole('button', { name: 'State for edit entry' }).click();
+		await page.getByRole('combobox', { name: 'State for edit entry' }).click();
 		await page.getByRole('option', { name: 'Rejected' }).click();
 
 		await expect.poll(() => api.setCaptureStatus).toHaveBeenCalledWith('e1', 'rejected');
@@ -180,7 +182,7 @@ describe('capture queue', () => {
 		api.setCaptureStatus.mockResolvedValue({ id: 'e1', status: 'pending' });
 
 		await render(Capture);
-		await page.getByRole('button', { name: 'State for edit entry' }).click();
+		await page.getByRole('combobox', { name: 'State for edit entry' }).click();
 		await page.getByRole('option', { name: 'Pending' }).click();
 
 		await expect.poll(() => api.setCaptureStatus).toHaveBeenCalledWith('e1', 'pending');
@@ -192,7 +194,7 @@ describe('capture queue', () => {
 		api.setCaptureStatus.mockRejectedValue(new Error('entry not found'));
 
 		await render(Capture);
-		await page.getByRole('button', { name: 'State for edit entry' }).click();
+		await page.getByRole('combobox', { name: 'State for edit entry' }).click();
 		await page.getByRole('option', { name: 'Rejected' }).click();
 
 		await expect.poll(() => api.listCapture).toHaveBeenCalledTimes(2);
