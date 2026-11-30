@@ -70,7 +70,7 @@
 </form>
 
 <p class="mt-8 text-sm text-muted-foreground">
-	Looking for an answer instead? <a href="/ask" class="text-blue-600 hover:underline"
-		>Ask the librarian</a
-	>.
+	Looking for an answer instead? <a href="/ask" class="text-blue-600 hover:underline">
+		Ask the librarian
+	</a>.
 </p>
