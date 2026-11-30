@@ -35,6 +35,8 @@ on:
       - ".github/scripts/**"
   schedule:
     - cron: "0 6 * * 1" # Mondays, so advisories surface without a push
+  # So a scheduled run can be reproduced on demand rather than waiting a week.
+  workflow_dispatch:
 
 permissions:
   contents: read
