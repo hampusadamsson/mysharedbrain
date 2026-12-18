@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/hampusadamsson/mysharedbrain/compare/v0.3.0...v0.3.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **frontend:** patch cross-spawn and ws advisories ([#60](https://github.com/hampusadamsson/mysharedbrain/issues/60)) ([1566ca2](https://github.com/hampusadamsson/mysharedbrain/commit/1566ca2b3fcef7cfe90574963fd5980dcfd7e59c))
+
 ## [0.3.0](https://github.com/hampusadamsson/mysharedbrain/compare/v0.2.0...v0.3.0) (2026-11-30)
 
 
